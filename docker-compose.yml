@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: driftwatch-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: driftwatch
+      POSTGRES_PASSWORD: driftwatch_dev
+      POSTGRES_DB: driftwatch
+
+    ports:
+      - "5434:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
