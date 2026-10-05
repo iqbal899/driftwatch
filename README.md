@@ -1,6 +1,6 @@
 # DriftWatch
 
-**DriftWatch** is an API Reliability & Testing Platform for automated API testing, contract validation, scheduled testing, and reliability monitoring.
+DriftWatch is an API Reliability & Testing Platform for automated API testing, contract validation, scheduled testing, and reliability monitoring.
 
 ## Features
 
@@ -16,19 +16,23 @@
 
 ## Tech Stack
 
-- **Frontend:** React, TypeScript, Tailwind CSS
-- **Backend:** Node.js, Express, TypeScript
-- **ORM:** Drizzle ORM
-- **Database:** PostgreSQL
-- **Local Database:** Docker
-- **Scheduling:** node-cron
-- **Package Manager:** pnpm
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Tailwind CSS |
+| Backend | Node.js, Express, TypeScript |
+| ORM | Drizzle ORM |
+| Database | PostgreSQL |
+| Local Database | Docker |
+| Scheduling | node-cron |
+| Package Manager | pnpm |
 
 ## Project Structure
 
 ```text
 driftwatch/
 ├── backend/
+│   ├── src/
+│   └── package.json
 ├── frontend/
 ├── docker/
 ├── docker-compose.yml
@@ -39,14 +43,14 @@ driftwatch/
 
 ## Prerequisites
 
-Make sure you have installed:
+Make sure the following are installed:
 
 - Node.js
 - pnpm
 - Docker
 - Git
 
-## Setup
+## Getting Started
 
 ### 1. Clone the repository
 
@@ -73,7 +77,7 @@ Run from the project root:
 docker compose up -d
 ```
 
-DriftWatch uses:
+DriftWatch uses the following local database configuration:
 
 ```text
 Database: driftwatch
@@ -83,62 +87,31 @@ Host: localhost
 Port: 5434
 ```
 
-Docker maps the host port to PostgreSQL as:
+Docker maps:
 
 ```text
 localhost:5434 → PostgreSQL:5432
 ```
 
-### 4. Verify PostgreSQL Connection
+Each developer runs their own local PostgreSQL database.
 
-Check that the PostgreSQL container is running:
+### 4. Configure environment variables
 
-```bash
-docker ps
-```
-
-Connect to the DriftWatch database:
-
-```bash
-docker exec -it driftwatch-postgres psql -U driftwatch -d driftwatch
-```
-
-A successful connection should show:
+Create:
 
 ```text
-psql (17.x)
-Type "help" for help.
-
-driftwatch=#
+backend/.env
 ```
 
-Check the existing tables:
-
-```sql
-\dt
-```
-
-Inspect the `users` table:
-
-```sql
-\d users
-```
-
-Exit `psql`:
-
-```sql
-\q
-```
-
-### 5. Configure Environment Variables
-
-Create `backend/.env`:
+Add:
 
 ```env
 DATABASE_URL=postgresql://driftwatch:driftwatch_dev@localhost:5434/driftwatch
 ```
 
-### 6. Run Database Migrations
+> Do not commit `.env` to Git.
+
+### 5. Run database migrations
 
 Run from the `backend/` directory:
 
@@ -146,7 +119,9 @@ Run from the `backend/` directory:
 pnpm db:migrate
 ```
 
-### 7. Start the Backend
+This creates the database tables from the committed Drizzle migrations.
+
+### 6. Start the backend
 
 Run from the `backend/` directory:
 
@@ -156,21 +131,11 @@ pnpm dev
 
 ## Database
 
-DriftWatch uses **Drizzle ORM** for database schema management and migrations.
+DriftWatch uses **Drizzle ORM** for PostgreSQL schema management and migrations.
 
-Generate a migration after changing the schema:
+### Database Tables
 
-```bash
-pnpm db:generate
-```
-
-Apply migrations:
-
-```bash
-pnpm db:migrate
-```
-
-The MVP database consists of:
+The MVP database contains five core tables:
 
 ```text
 users
@@ -180,7 +145,94 @@ endpoints
 test_runs
 ```
 
-## Development
+### Database Workflow
+
+When the database schema is changed:
+
+1. Modify the Drizzle schema.
+2. Generate a migration.
+3. Commit the migration to Git.
+4. Push it to GitHub.
+5. Other developers pull the changes.
+6. Other developers apply the migration locally.
+
+Generate a migration from the `backend/` directory:
+
+```bash
+pnpm db:generate
+```
+
+Apply migrations from the `backend/` directory:
+
+```bash
+pnpm db:migrate
+```
+
+### Inspect the Database
+
+To connect to PostgreSQL, run from the project root:
+
+```bash
+docker exec -it driftwatch-postgres psql -U driftwatch -d driftwatch
+```
+
+Inside `psql`:
+
+```sql
+\dt
+```
+
+Inspect a table:
+
+```sql
+\d users
+```
+
+Exit:
+
+```sql
+\q
+```
+
+## Team Development Workflow
+
+Each developer has their own local database. Database structure is synchronized through Drizzle migrations.
+
+### First-time setup
+
+Run from the project root:
+
+```bash
+git clone <REPOSITORY_URL>
+cd driftwatch
+pnpm install
+docker compose up -d
+```
+
+Create `backend/.env`, then run from the `backend/` directory:
+
+```bash
+pnpm db:migrate
+pnpm dev
+```
+
+### When another developer changes the database
+
+After pulling the changes, run from the project root:
+
+```bash
+git pull
+```
+
+Then from the `backend/` directory:
+
+```bash
+pnpm db:migrate
+```
+
+Do not manually create or modify database tables. Database structure should be managed through Drizzle schemas and migrations.
+
+## Development Commands
 
 ### Start PostgreSQL
 
@@ -204,6 +256,22 @@ Run from the `backend/` directory:
 
 ```bash
 pnpm exec tsc --noEmit
+```
+
+### Generate Database Migration
+
+Run from the `backend/` directory:
+
+```bash
+pnpm db:generate
+```
+
+### Apply Database Migration
+
+Run from the `backend/` directory:
+
+```bash
+pnpm db:migrate
 ```
 
 ## Team
