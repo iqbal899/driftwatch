@@ -15,6 +15,20 @@
       "when": 1791214044671,
       "tag": "0001_late_layla_miller",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791376053452,
+      "tag": "0002_last_otto_octavius",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791376567275,
+      "tag": "0003_blue_thing",
+      "breakpoints": true
     }
   ]
 }
