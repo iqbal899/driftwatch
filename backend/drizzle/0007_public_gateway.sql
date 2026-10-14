@@ -1,0 +1,1 @@
+CREATE INDEX "test_runs_endpoint_id_idx" ON "test_runs" USING btree ("endpoint_id");
