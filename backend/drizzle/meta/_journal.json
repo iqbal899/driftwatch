@@ -57,6 +57,13 @@
       "when": 1791907339685,
       "tag": "0007_public_gateway",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793632141386,
+      "tag": "0008_nebulous_kree",
+      "breakpoints": true
     }
   ]
 }

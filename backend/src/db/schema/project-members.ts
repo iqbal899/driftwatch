@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, uuid, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, uuid, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { projects } from "./projects";
 
@@ -14,5 +14,6 @@ export const projectMembers = pgTable("project_members", {
     role: projectMemberRoleEnum("role").notNull().default("MEMBER"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull()
 }, (table) => [
-    primaryKey({ columns: [table.projectId, table.userId] })
+    primaryKey({ columns: [table.projectId, table.userId] }),
+    index("project_members_user_id_idx").on(table.userId),  // ADD
 ]);
