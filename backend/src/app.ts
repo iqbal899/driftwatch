@@ -1,0 +1,29 @@
+import express from "express";
+import { pool } from "./config/database.js";
+import { errorHandler } from "./middleware/error-handler.js";
+
+const app = express();
+
+app.use(express.json({ limit: "1mb" }));
+
+app.get("/api/v1/health", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+
+        res.status(200).json({
+            success: true,
+            status: "healthy",
+            database: "connected",
+        });
+    } catch {
+        res.status(503).json({
+            success: false,
+            status: "unhealthy",
+            database: "disconnected",
+        });
+    }
+});
+
+app.use(errorHandler);
+
+export default app;
