@@ -1,10 +1,14 @@
 import express from "express";
 import { pool } from "./config/database.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import authRouter from "./modules/auth/auth.router.js";
 
 const app = express();
 
 app.use(express.json({ limit: "1mb" }));
+
+// Routes
+app.use("/api/v1/auth", authRouter);
 
 app.get("/api/v1", (req, res) => {
     res.status(200).json({
