@@ -3,6 +3,7 @@ import { pool } from "./config/database.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import authRouter from "./modules/auth/auth.router.js";
 import projectsRouter from "./modules/projects/projects.router.js";
+import membersRouter from "./modules/members/members.router.js";
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(express.json({ limit: "1mb" }));
 // Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/projects", projectsRouter);
+app.use("/api/v1/projects/:projectId/members", membersRouter);
 
 app.get("/api/v1", (req, res) => {
     res.status(200).json({
