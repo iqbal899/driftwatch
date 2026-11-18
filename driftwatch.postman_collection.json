@@ -1,0 +1,410 @@
+{
+  "info": {
+    "_postman_id": "d82f7c22-b5e1-4569-8268-072049e29a99",
+    "name": "DriftWatch API",
+    "description": "Postman collection to test DriftWatch API endpoints: Auth, Projects, and Endpoint Management.\n\nTokens, Project IDs, and Endpoint IDs are automatically captured into collection variables on successful responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "endpointId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.token) {",
+                  "        pm.collectionVariables.set('token', json.data.token);",
+                  "        console.log('Token captured:', json.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dev Tester\",\n  \"email\": \"tester@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Registers a new user and automatically saves the JWT token into {{token}}."
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.token) {",
+                  "        pm.collectionVariables.set('token', json.data.token);",
+                  "        console.log('Token captured:', json.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tester@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Authenticates a user and saves the returned JWT token into {{token}}."
+          }
+        },
+        {
+          "name": "Get Current Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Retrieves the authenticated user's profile."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.project && json.data.project.id) {",
+                  "        pm.collectionVariables.set('projectId', json.data.project.id);",
+                  "        console.log('Project ID captured:', json.data.project.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E-Commerce Payments API\",\n  \"description\": \"Monitors Stripe & PayPal integration endpoints\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            },
+            "description": "Creates a new project and stores its ID in {{projectId}}."
+          }
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            },
+            "description": "Lists all projects accessible to the current user."
+          }
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            },
+            "description": "Gets details of a single project."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Endpoint Management",
+      "item": [
+        {
+          "name": "Create Endpoint (Project-Scoped)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.endpoint && json.data.endpoint.id) {",
+                  "        pm.collectionVariables.set('endpointId', json.data.endpoint.id);",
+                  "        console.log('Endpoint ID captured:', json.data.endpoint.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Create Charge\",\n  \"url\": \"https://api.stripe.com/v1/charges\",\n  \"method\": \"POST\",\n  \"headers\": {\n    \"Content-Type\": \"application/x-www-form-urlencoded\"\n  },\n  \"queryParams\": {\n    \"expand[]\": \"customer\"\n  },\n  \"bodyType\": \"form\",\n  \"body\": {\n    \"amount\": 2000,\n    \"currency\": \"usd\"\n  },\n  \"authConfig\": {\n    \"type\": \"bearer\",\n    \"token\": \"sk_test_mock_secret_key_12345\"\n  },\n  \"assertions\": [\n    {\n      \"type\": \"status_code\",\n      \"operator\": \"equals\",\n      \"expected\": 200\n    },\n    {\n      \"type\": \"latency\",\n      \"operator\": \"less_than\",\n      \"thresholdMs\": 1500\n    },\n    {\n      \"type\": \"body_field\",\n      \"field\": \"status\",\n      \"operator\": \"equals\",\n      \"expected\": \"succeeded\"\n    }\n  ],\n  \"contract\": {\n    \"type\": \"object\",\n    \"required\": [\"id\", \"amount\", \"status\"]\n  },\n  \"scheduleCron\": \"*/15 * * * *\",\n  \"isActive\": true,\n  \"timeoutMs\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "endpoints"]
+            },
+            "description": "Creates an endpoint under the project. Saves the endpoint ID to {{endpointId}}."
+          }
+        },
+        {
+          "name": "List Endpoints in Project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "endpoints"]
+            },
+            "description": "Returns all endpoints configured under {{projectId}}."
+          }
+        },
+        {
+          "name": "Get Endpoint by ID (Direct)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}"]
+            },
+            "description": "Fetches a specific endpoint directly by its UUID. Notice that the authConfig token is securely returned as '••••••••'."
+          }
+        },
+        {
+          "name": "Get Endpoint by ID (Nested in Project)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "endpoints", "{{endpointId}}"]
+            },
+            "description": "Alternative nested route for fetching an endpoint under a project."
+          }
+        },
+        {
+          "name": "Update Endpoint (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Create Charge (v2 Updated)\",\n  \"timeoutMs\": 8000,\n  \"authConfig\": {\n    \"type\": \"bearer\",\n    \"token\": \"••••••••\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}"]
+            },
+            "description": "Partially updates endpoint configuration. Sending '••••••••' preserves the existing stored secret in the database."
+          }
+        },
+        {
+          "name": "Delete Endpoint",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}"]
+            },
+            "description": "Deletes the endpoint from the project."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Negative & Validation Tests",
+      "item": [
+        {
+          "name": "Invalid URL Validation (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad URL Test\",\n  \"url\": \"not-a-valid-url\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "endpoints"]
+            },
+            "description": "Expects 400 Validation Error because URL does not start with http:// or https://."
+          }
+        },
+        {
+          "name": "Empty Update Body (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}"]
+            },
+            "description": "Expects 400 Validation Error because at least one field must be provided in PATCH."
+          }
+        },
+        {
+          "name": "Invalid UUID Param (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/123-not-a-uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "123-not-a-uuid"]
+            },
+            "description": "Expects 404 because parameter fails UUID regex guard, preventing Postgres syntax errors."
+          }
+        },
+        {
+          "name": "Unauthorized (Missing Token) (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}"]
+            },
+            "description": "Expects 401 Unauthorized when Bearer token is omitted."
+          }
+        }
+      ]
+    }
+  ]
+}
