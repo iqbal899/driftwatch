@@ -25,6 +25,11 @@
       "key": "endpointId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "testRunId",
+      "value": "",
+      "type": "string"
     }
   ],
   "auth": {
@@ -214,7 +219,7 @@
       "name": "3. Endpoint Management",
       "item": [
         {
-          "name": "Create Endpoint (Project-Scoped)",
+          "name": "Create Endpoint (Successful Demo)",
           "event": [
             {
               "listen": "test",
@@ -242,14 +247,53 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Create Charge\",\n  \"url\": \"https://api.stripe.com/v1/charges\",\n  \"method\": \"POST\",\n  \"headers\": {\n    \"Content-Type\": \"application/x-www-form-urlencoded\"\n  },\n  \"queryParams\": {\n    \"expand[]\": \"customer\"\n  },\n  \"bodyType\": \"form\",\n  \"body\": {\n    \"amount\": 2000,\n    \"currency\": \"usd\"\n  },\n  \"authConfig\": {\n    \"type\": \"bearer\",\n    \"token\": \"sk_test_mock_secret_key_12345\"\n  },\n  \"assertions\": [\n    {\n      \"type\": \"status_code\",\n      \"operator\": \"equals\",\n      \"expected\": 200\n    },\n    {\n      \"type\": \"latency\",\n      \"operator\": \"less_than\",\n      \"thresholdMs\": 1500\n    },\n    {\n      \"type\": \"body_field\",\n      \"field\": \"status\",\n      \"operator\": \"equals\",\n      \"expected\": \"succeeded\"\n    }\n  ],\n  \"contract\": {\n    \"type\": \"object\",\n    \"required\": [\"id\", \"amount\", \"status\"]\n  },\n  \"scheduleCron\": \"*/15 * * * *\",\n  \"isActive\": true,\n  \"timeoutMs\": 5000\n}"
+              "raw": "{\n  \"name\": \"JSONPlaceholder Post API\",\n  \"url\": \"https://jsonplaceholder.typicode.com/posts/1\",\n  \"method\": \"GET\",\n  \"bodyType\": \"none\",\n  \"assertions\": [\n    {\n      \"type\": \"status_code\",\n      \"operator\": \"equals\",\n      \"expected\": 200\n    },\n    {\n      \"type\": \"latency\",\n      \"operator\": \"less_than\",\n      \"thresholdMs\": 3000\n    },\n    {\n      \"type\": \"body_field\",\n      \"field\": \"id\",\n      \"operator\": \"equals\",\n      \"expected\": 1\n    },\n    {\n      \"type\": \"body_field\",\n      \"field\": \"userId\",\n      \"operator\": \"equals\",\n      \"expected\": 1\n    }\n  ],\n  \"contract\": {\n    \"type\": \"object\",\n    \"required\": [\"userId\", \"id\", \"title\", \"body\"],\n    \"properties\": {\n      \"userId\": { \"type\": \"number\" },\n      \"id\": { \"type\": \"number\" },\n      \"title\": { \"type\": \"string\" },\n      \"body\": { \"type\": \"string\" }\n    }\n  },\n  \"isActive\": true,\n  \"timeoutMs\": 5000\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints",
               "host": ["{{baseUrl}}"],
               "path": ["projects", "{{projectId}}", "endpoints"]
             },
-            "description": "Creates an endpoint under the project. Saves the endpoint ID to {{endpointId}}."
+            "description": "Creates an endpoint targeting a real public API that always returns 200 and matches all assertions and contract."
+          }
+        },
+        {
+          "name": "Create Endpoint (Contract Drift Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.endpoint && json.data.endpoint.id) {",
+                  "        pm.collectionVariables.set('endpointId', json.data.endpoint.id);",
+                  "        console.log('Endpoint ID captured:', json.data.endpoint.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JSONPlaceholder Post (Drift Demo)\",\n  \"url\": \"https://jsonplaceholder.typicode.com/posts/1\",\n  \"method\": \"GET\",\n  \"bodyType\": \"none\",\n  \"assertions\": [\n    {\n      \"type\": \"status_code\",\n      \"operator\": \"equals\",\n      \"expected\": 200\n    },\n    {\n      \"type\": \"latency\",\n      \"operator\": \"less_than\",\n      \"thresholdMs\": 3000\n    }\n  ],\n  \"contract\": {\n    \"type\": \"object\",\n    \"required\": [\"id\", \"title\", \"body\", \"author\", \"price\"],\n    \"properties\": {\n      \"userId\": { \"type\": \"string\" },\n      \"id\": { \"type\": \"number\" },\n      \"title\": { \"type\": \"string\" },\n      \"body\": { \"type\": \"string\" },\n      \"author\": { \"type\": \"string\" },\n      \"price\": { \"type\": \"number\" }\n    }\n  },\n  \"isActive\": true,\n  \"timeoutMs\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/endpoints",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "endpoints"]
+            },
+            "description": "Creates an endpoint where HTTP status (200 OK) and latency succeed, but contract drift is detected due to missing fields ('author', 'price') and type mismatch ('userId' is number, expected string)."
           }
         },
         {
@@ -303,7 +347,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Create Charge (v2 Updated)\",\n  \"timeoutMs\": 8000,\n  \"authConfig\": {\n    \"type\": \"bearer\",\n    \"token\": \"••••••••\"\n  }\n}"
+              "raw": "{\n  \"name\": \"JSONPlaceholder Post API (Updated)\",\n  \"timeoutMs\": 8000\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/endpoints/{{endpointId}}",
@@ -329,7 +373,78 @@
       ]
     },
     {
-      "name": "4. Negative & Validation Tests",
+      "name": "4. Test Execution & Runs",
+      "item": [
+        {
+          "name": "Trigger Test Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.testRun && json.data.testRun.id) {",
+                  "        pm.collectionVariables.set('testRunId', json.data.testRun.id);",
+                  "        console.log('TestRun ID captured:', json.data.testRun.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}/test-runs",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}", "test-runs"]
+            },
+            "description": "Executes an HTTP test against the endpoint, evaluates configured assertions, checks contract drift, updates endpoints.lastRunAt, and records the run in PostgreSQL. Auto-saves {{testRunId}}."
+          }
+        },
+        {
+          "name": "List Test Runs for Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/endpoints/{{endpointId}}/test-runs?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["endpoints", "{{endpointId}}", "test-runs"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Retrieves historical test runs for {{endpointId}} with pagination, ordered newest first."
+          }
+        },
+        {
+          "name": "Get Single Test Run by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/test-runs/{{testRunId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["test-runs", "{{testRunId}}"]
+            },
+            "description": "Retrieves the full report of a specific historical test run, including response body, assertions breakdown, and contract diff."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Negative & Validation Tests",
       "item": [
         {
           "name": "Invalid URL Validation (400)",

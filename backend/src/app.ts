@@ -8,6 +8,10 @@ import {
     projectEndpointsRouter,
     endpointsRouter,
 } from "./modules/endpoints/endpoints.router.js";
+import {
+    endpointTestRunsRouter,
+    testRunsRouter,
+} from "./modules/test-runs/test-runs.router.js";
 
 const app = express();
 
@@ -19,6 +23,8 @@ app.use("/api/v1/projects", projectsRouter);
 app.use("/api/v1/projects/:projectId/members", membersRouter);
 app.use("/api/v1/projects/:projectId/endpoints", projectEndpointsRouter);
 app.use("/api/v1/endpoints", endpointsRouter);
+app.use("/api/v1/endpoints/:endpointId/test-runs", endpointTestRunsRouter);
+app.use("/api/v1/test-runs", testRunsRouter);
 
 app.get("/api/v1", (req, res) => {
     res.status(200).json({
