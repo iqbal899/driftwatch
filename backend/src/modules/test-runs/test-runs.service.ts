@@ -63,24 +63,28 @@ export async function executeTestRun(
         execution
     );
 
-    // 5. Detect contract drift
-    const contractDiff = validateContract(
-        endpoint.contract,
-        execution.parsedJson
-    );
 
-    // 6. Compute overall verdict
+    // 5. Check whether HTTP execution succeeded
     const isExecutionSuccessful =
         execution.statusCode !== null && execution.errorMessage === null;
+
+    // 6. Detect contract drift only if HTTP execution succeeded
+    const contractDiff = isExecutionSuccessful
+        ? validateContract(endpoint.contract, execution.parsedJson)
+        : null;
+
+    // 7. Compute overall verdict
     const isContractSatisfied = contractDiff
         ? contractDiff.status === "matched"
         : true;
+
     const passed =
         isExecutionSuccessful &&
         assertionEvaluation.allPassed &&
         isContractSatisfied;
 
-    // 7. Persist test run results
+
+    // 8. Persist test run results
     const [testRun] = await db
         .insert(testRuns)
         .values({
@@ -97,7 +101,7 @@ export async function executeTestRun(
         })
         .returning();
 
-    // 8. Update endpoint lastRunAt timestamp
+    // 9. Update endpoint lastRunAt timestamp
     await db
         .update(endpoints)
         .set({ lastRunAt: new Date() })
