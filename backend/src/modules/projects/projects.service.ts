@@ -1,7 +1,8 @@
 import { eq, and } from "drizzle-orm";
 import { db } from "../../config/database.js";
-import { projects, projectMembers } from "../../db/schema/index.js";
+import { projects, projectMembers, endpoints } from "../../db/schema/index.js";
 import { NotFoundError, ForbiddenError } from "../../lib/errors.js";
+import { unscheduleEndpoint } from "../scheduler/scheduler.service.js";
 import type { CreateProjectInput, UpdateProjectInput } from "./projects.schema.js";
 
 export async function createProject(userId: string, input: CreateProjectInput) {
@@ -102,6 +103,11 @@ export async function updateProject(
 }
 
 export async function deleteProject(projectId: string) {
+    const projectEndpoints = await db
+        .select({ id: endpoints.id })
+        .from(endpoints)
+        .where(eq(endpoints.projectId, projectId));
+
     const [deleted] = await db
         .delete(projects)
         .where(eq(projects.id, projectId))
@@ -110,6 +116,10 @@ export async function deleteProject(projectId: string) {
     if (!deleted) {
         throw new NotFoundError("Project not found");
     }
+
+    await Promise.all(
+        projectEndpoints.map((ep) => unscheduleEndpoint(ep.id))
+    );
 }
 
 // Used by authorize middleware — checks membership and returns role

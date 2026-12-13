@@ -361,6 +361,15 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
                     {ep.contract ? (
                       <span className="badge badge-info">Contract</span>
                     ) : null}
+                    {ep.scheduleCron ? (
+                      <span
+                        className={`badge mono ${
+                          ep.isActive ? "badge-success" : "badge-neutral"
+                        }`}
+                      >
+                        {ep.isActive ? "Scheduled" : "Paused"}: {ep.scheduleCron}
+                      </span>
+                    ) : null}
                     <span className="badge badge-neutral">
                       {ep.assertions.length}{" "}
                       {ep.assertions.length === 1 ? "assertion" : "assertions"}

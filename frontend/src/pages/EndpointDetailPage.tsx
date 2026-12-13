@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { EndpointModal } from "../components/EndpointModal";
+import { ScheduleModal } from "../components/ScheduleModal";
 import {
   ArrowLeftIcon,
   CheckCircleIcon,
+  ClockIcon,
   EditIcon,
   PlayIcon,
   RefreshIcon,
@@ -50,6 +52,7 @@ export function EndpointDetailPage({
   const [loadingRuns, setLoadingRuns] = useState(false);
   const [runningTest, setRunningTest] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadRuns = useCallback(
@@ -166,6 +169,47 @@ export function EndpointDetailPage({
     }
   };
 
+  const handleScheduleUpdated = (
+    updatedEndpoint: Endpoint,
+    nextRunAt: string | null
+  ) => {
+    setEndpoint({ ...updatedEndpoint, nextRunAt });
+    notify(
+      updatedEndpoint.scheduleCron
+        ? updatedEndpoint.isActive
+          ? "Schedule activated"
+          : "Schedule saved (paused)"
+        : "Schedule removed",
+      "success",
+      updatedEndpoint.scheduleCron
+        ? `Cron: ${updatedEndpoint.scheduleCron}`
+        : undefined
+    );
+  };
+
+  useEffect(() => {
+    if (!endpoint?.isActive || !endpoint?.scheduleCron || page !== 1) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      Promise.all([
+        endpointsApi.getById(endpointId),
+        testRunsApi.listByEndpoint(endpointId, 1, 12),
+      ])
+        .then(([ep, runsRes]) => {
+          setEndpoint(ep);
+          setTestRuns(runsRes.testRuns);
+          setPagination(runsRes.pagination);
+        })
+        .catch(() => {
+          // Ignore background poll failures
+        });
+    }, 10000);
+
+    return () => window.clearInterval(timer);
+  }, [endpoint?.isActive, endpoint?.scheduleCron, endpointId, page]);
+
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage);
     void loadRuns(nextPage, false);
@@ -246,6 +290,27 @@ export function EndpointDetailPage({
             >
               {endpoint.contract ? "Contract Enabled" : "No Contract"}
             </span>
+            <span
+              className={`badge mono ${
+                endpoint.scheduleCron
+                  ? endpoint.isActive
+                    ? "badge-success"
+                    : "badge-neutral"
+                  : "badge-neutral"
+              }`}
+            >
+              <ClockIcon size={11} />
+              {endpoint.scheduleCron
+                ? `${endpoint.isActive ? "Scheduled" : "Paused"}: ${
+                    endpoint.scheduleCron
+                  }`
+                : "Not Scheduled"}
+            </span>
+            {endpoint.isActive && endpoint.nextRunAt ? (
+              <span className="muted small">
+                Next run: {formatDateTime(endpoint.nextRunAt)}
+              </span>
+            ) : null}
             <span className="muted small">
               Last run: {formatRelativeTime(endpoint.lastRunAt)}
             </span>
@@ -253,6 +318,13 @@ export function EndpointDetailPage({
         </div>
 
         <div className="btn-row">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setShowScheduleModal(true)}
+          >
+            <ClockIcon size={15} /> Schedule
+          </button>
           <button
             type="button"
             className="btn btn-secondary"
@@ -342,11 +414,18 @@ export function EndpointDetailPage({
                         <span className="small muted">
                           {formatDateTime(run.runAt)}
                         </span>
-                        {hasDrift ? (
-                          <span className="badge badge-danger badge-xs">
-                            Drift
-                          </span>
-                        ) : null}
+                        <div className="btn-row">
+                          {run.triggerType === "scheduled" ? (
+                            <span className="badge badge-info badge-xs">
+                              Auto
+                            </span>
+                          ) : null}
+                          {hasDrift ? (
+                            <span className="badge badge-danger badge-xs">
+                              Drift
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                     </button>
                   );
@@ -411,6 +490,14 @@ export function EndpointDetailPage({
           initialEndpoint={endpoint}
           onClose={() => setShowEditModal(false)}
           onSubmit={handleUpdateEndpoint}
+        />
+      ) : null}
+
+      {showScheduleModal ? (
+        <ScheduleModal
+          endpoint={endpoint}
+          onClose={() => setShowScheduleModal(false)}
+          onUpdated={handleScheduleUpdated}
         />
       ) : null}
     </Layout>

@@ -4,55 +4,22 @@ import { endpoints, projectMembers } from "../../db/schema/index.js";
 import type { AuthConfig } from "../../db/types.js";
 import { NotFoundError } from "../../lib/errors.js";
 import { getProjectMembership } from "../projects/projects.service.js";
+import {
+    getNextRunAt,
+    syncEndpointSchedule,
+    unscheduleEndpoint,
+} from "../scheduler/scheduler.service.js";
+import {
+    MASKED_SECRET,
+    sanitizeAuthConfig,
+    sanitizeEndpoint,
+} from "./endpoints.sanitizer.js";
 import type {
     CreateEndpointInput,
     UpdateEndpointInput,
 } from "./endpoints.schema.js";
 
-const MASKED_SECRET = "••••••••";
-
-/**
- * Sanitizes auth configuration so sensitive secrets (tokens, passwords, keys)
- * are never exposed in API responses or logs.
- */
-export function sanitizeAuthConfig(
-    authConfig: AuthConfig | null | undefined
-): AuthConfig | null {
-    if (!authConfig) return null;
-
-    switch (authConfig.type) {
-        case "none":
-            return { type: "none" };
-        case "bearer":
-            return { type: "bearer", token: MASKED_SECRET };
-        case "basic":
-            return {
-                type: "basic",
-                username: authConfig.username,
-                password: MASKED_SECRET,
-            };
-        case "api_key":
-            return {
-                type: "api_key",
-                header: authConfig.header,
-                value: MASKED_SECRET,
-            };
-        default:
-            return authConfig;
-    }
-}
-
-/**
- * Strips raw credentials from the endpoint record.
- */
-export function sanitizeEndpoint<T extends { authConfig?: unknown }>(
-    endpoint: T
-): T {
-    return {
-        ...endpoint,
-        authConfig: sanitizeAuthConfig(endpoint.authConfig as AuthConfig | null),
-    };
-}
+export { sanitizeAuthConfig, sanitizeEndpoint };
 
 /**
  * Resolves new authConfig on updates so that masked values (e.g. sent back by forms)
@@ -137,7 +104,12 @@ export async function createEndpoint(
         })
         .returning();
 
-    return sanitizeEndpoint(created);
+    await syncEndpointSchedule(created);
+
+    return {
+        ...sanitizeEndpoint(created),
+        nextRunAt: getNextRunAt(created.id),
+    };
 }
 
 export async function getEndpointsByProject(projectId: string, userId: string) {
@@ -152,7 +124,10 @@ export async function getEndpointsByProject(projectId: string, userId: string) {
         .where(eq(endpoints.projectId, projectId))
         .orderBy(desc(endpoints.createdAt));
 
-    return rows.map((row) => sanitizeEndpoint(row));
+    return rows.map((row) => ({
+        ...sanitizeEndpoint(row),
+        nextRunAt: getNextRunAt(row.id),
+    }));
 }
 
 export async function getEndpointById(
@@ -185,7 +160,10 @@ export async function getEndpointById(
         throw new NotFoundError("Endpoint not found");
     }
 
-    return sanitizeEndpoint(row.endpoint);
+    return {
+        ...sanitizeEndpoint(row.endpoint),
+        nextRunAt: getNextRunAt(row.endpoint.id),
+    };
 }
 
 export async function updateEndpoint(
@@ -247,7 +225,12 @@ export async function updateEndpoint(
         .where(eq(endpoints.id, endpointId))
         .returning();
 
-    return sanitizeEndpoint(updated);
+    await syncEndpointSchedule(updated);
+
+    return {
+        ...sanitizeEndpoint(updated),
+        nextRunAt: getNextRunAt(updated.id),
+    };
 }
 
 export async function deleteEndpoint(
@@ -279,4 +262,5 @@ export async function deleteEndpoint(
     }
 
     await db.delete(endpoints).where(eq(endpoints.id, endpointId));
+    await unscheduleEndpoint(endpointId);
 }

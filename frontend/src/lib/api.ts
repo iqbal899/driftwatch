@@ -293,3 +293,29 @@ export const testRunsApi = {
     return res.data.testRun;
   },
 };
+
+export const scheduleApi = {
+  upsert: async (
+    endpointId: string,
+    input: { scheduleCron: string; isActive: boolean }
+  ): Promise<{ endpoint: Endpoint; nextRunAt: string | null }> => {
+    const res = await request<{
+      data: { endpoint: Endpoint; nextRunAt: string | null };
+    }>(`/endpoints/${endpointId}/schedule`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    });
+    return res.data;
+  },
+
+  remove: async (
+    endpointId: string
+  ): Promise<{ endpoint: Endpoint; nextRunAt: null }> => {
+    const res = await request<{
+      data: { endpoint: Endpoint; nextRunAt: null };
+    }>(`/endpoints/${endpointId}/schedule`, {
+      method: "DELETE",
+    });
+    return res.data;
+  },
+};

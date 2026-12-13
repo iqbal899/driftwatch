@@ -91,6 +91,7 @@ export interface Endpoint {
   contractUpdatedAt: string | null;
   scheduleCron: string | null;
   isActive: boolean;
+  nextRunAt?: string | null;
   timeoutMs: number;
   lastRunAt: string | null;
   createdAt: string;

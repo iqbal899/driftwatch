@@ -95,7 +95,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Priyam"
+                placeholder="Full Name"
                 required
               />
             </label>

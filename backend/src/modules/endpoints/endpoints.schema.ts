@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cronExpressionSchema } from "../scheduler/scheduler.schema.js";
 
 export const httpMethods = [
     "GET",
@@ -78,7 +79,7 @@ export const createEndpointSchema = z.object({
     authConfig: authConfigSchema.optional().nullable(),
     assertions: z.array(assertionSchema).optional().default([]),
     contract: z.record(z.string(), z.unknown()).optional().nullable(),
-    scheduleCron: z.string().trim().max(100).optional().nullable(),
+    scheduleCron: cronExpressionSchema.optional().nullable(),
     isActive: z.boolean().optional().default(false),
     timeoutMs: z
         .number()
@@ -101,7 +102,7 @@ export const updateEndpointSchema = z
         authConfig: authConfigSchema.optional().nullable(),
         assertions: z.array(assertionSchema).optional(),
         contract: z.record(z.string(), z.unknown()).optional().nullable(),
-        scheduleCron: z.string().trim().max(100).optional().nullable(),
+        scheduleCron: cronExpressionSchema.optional().nullable(),
         isActive: z.boolean().optional(),
         timeoutMs: z
             .number()

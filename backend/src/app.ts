@@ -12,6 +12,7 @@ import {
     endpointTestRunsRouter,
     testRunsRouter,
 } from "./modules/test-runs/test-runs.router.js";
+import endpointScheduleRouter from "./modules/scheduler/scheduler.router.js";
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.use("/api/v1/projects/:projectId/members", membersRouter);
 app.use("/api/v1/projects/:projectId/endpoints", projectEndpointsRouter);
 app.use("/api/v1/endpoints", endpointsRouter);
 app.use("/api/v1/endpoints/:endpointId/test-runs", endpointTestRunsRouter);
+app.use("/api/v1/endpoints/:endpointId/schedule", endpointScheduleRouter);
 app.use("/api/v1/test-runs", testRunsRouter);
 
 app.get("/api/v1", (req, res) => {
