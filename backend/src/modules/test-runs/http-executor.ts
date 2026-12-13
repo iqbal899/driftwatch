@@ -240,7 +240,10 @@ export async function executeHttpRequest(
     try {
         for (let redirectCount = 0; ; redirectCount++) {
             const elapsed = performance.now() - startTime;
-            const remainingTimeout = timeoutMs - elapsed;
+            const remainingTimeout = Math.max(
+                1,
+                Math.floor(timeoutMs - elapsed)
+            );
 
             if (remainingTimeout <= 0) {
                 throw new Error("Request timed out");

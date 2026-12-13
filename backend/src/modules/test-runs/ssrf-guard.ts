@@ -126,7 +126,7 @@ export function createPinnedDispatcher(target: ValidatedTarget): Agent {
         throw new Error("No validated IP address available");
     }
 
-    const connector = buildConnector();
+    const connector = buildConnector({ allowH2: false });
 
     return new Agent({
         connect(options, callback) {
