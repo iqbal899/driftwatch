@@ -16,9 +16,22 @@ import endpointScheduleRouter from "./modules/scheduler/scheduler.router.js";
 
 const app = express();
 
-const corsOrigin = process.env.CORS_ORIGIN ?? "http://localhost:5173";
+const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+    .map((origin) =>
+        /^https?:\/\//i.test(origin) ? origin : `https://${origin}`
+    );
+
 app.use((req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", corsOrigin);
+    const requestOrigin = req.headers.origin;
+    if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+        res.setHeader("Access-Control-Allow-Origin", requestOrigin);
+        res.setHeader("Vary", "Origin");
+    } else if (!requestOrigin && allowedOrigins.length === 1) {
+        res.setHeader("Access-Control-Allow-Origin", allowedOrigins[0]);
+    }
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
     if (req.method === "OPTIONS") {

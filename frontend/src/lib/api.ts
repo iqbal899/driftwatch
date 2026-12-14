@@ -11,7 +11,14 @@ import type {
   ValidationIssue,
 } from "../types/api";
 
-const API_BASE = "/api/v1";
+const rawApiUrl = (import.meta.env.VITE_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+const apiOrigin =
+  rawApiUrl && !/^https?:\/\//i.test(rawApiUrl) && !rawApiUrl.startsWith("/")
+    ? `https://${rawApiUrl}`
+    : rawApiUrl;
+const API_BASE = `${apiOrigin}/api/v1`;
 const TOKEN_KEY = "driftwatch_token";
 
 export class ApiClientError extends Error {

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: driftwatch-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter backend build
+    startCommand: pnpm --filter backend start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: driftwatch-web
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter frontend build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: driftwatch-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
